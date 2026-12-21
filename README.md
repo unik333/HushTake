@@ -1,57 +1,51 @@
 <p align="center"><img src="assets/icon.svg" alt="" width="64"></p>
 <h1 align="center">HushTake</h1>
-<p align="center"><strong>Reduce room noise and bring quiet guests into the conversation.</strong><br>
-Clean up a voice note or mix up to four microphones in your browser. Your recordings stay on your device.</p>
+<p align="center"><strong>Offline speech cleanup for podcasts, interviews and voice notes.</strong><br>
+Reduce background noise and balance up to four microphones in your browser.<br>
+Your recordings stay on your device.</p>
 
 <p align="center">
-  <a href="docs/HushTake.mp4"><strong>Watch the 25-second demo</strong></a> ·
-  <a href="docs/HushTake-Preview.wav">Hear the WAV</a> ·
-  <a href="#get-started">Get started</a> ·
-  <a href="docs/GUIDE.md">User guide</a> ·
-  <a href="CONTRIBUTING.md">Contribute</a>
+  <a href="https://github.com/unik333/HushTake/actions/workflows/checks.yml"><img src="https://github.com/unik333/HushTake/actions/workflows/checks.yml/badge.svg?branch=main" alt="HushTake checks"></a>
+  <a href="https://github.com/unik333/HushTake/releases/tag/v0.3.0"><img src="https://img.shields.io/badge/release-v0.3.0-ef7044" alt="Release v0.3.0"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-287552" alt="MIT license"></a>
 </p>
 
-[![Watch the comparison. The HushTake player displays a waveform with Original and Enhanced buttons and one Strength slider.](docs/HushTake.png)](docs/HushTake.mp4)
+<p align="center">
+  <a href="https://github.com/unik333/HushTake/releases/download/v0.3.0/HushTake-0.3.zip"><strong>Download the offline app</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/unik333/HushTake/releases/download/v0.3.0/HushTake-Listen.html">Try the listening demo</a> &nbsp;·&nbsp;
+  <a href="docs/HushTake.mp4">Watch 25 seconds</a> &nbsp;·&nbsp;
+  <a href="docs/INDEX.md">Documentation</a>
+</p>
 
-**Listen for the last guest.** In the [video](docs/HushTake.mp4), play the three-microphone mix at **0:09.5** and listen again at **0:16**. Keep your volume fixed. If GitHub offers a download, save the MP4 and open it locally.
+[![HushTake's player with the recorded waveform, Original and Enhanced comparison buttons and a single Strength slider. Select to watch the demo.](docs/HushTake.png)](docs/HushTake.mp4)
+
+**Can you hear the last guest?** In the [25-second video](docs/HushTake.mp4), compare the three-microphone mix at **0:09.5** and **0:16** with the volume unchanged. For a shared-mic example, [listen to the WAV](docs/HushTake-Preview.wav) at **0:27** and **0:39**.
 
 ## Contents
 
-- [Get started](#get-started) · Choose a package and play the examples.
-- [Clean up a recording](#clean-up-a-recording) · Record, import, compare and export.
-  - [Mix an interview](#mix-an-interview) · Choose the right input for your microphones.
-  - [Fix common problems](docs/GUIDE.md#troubleshooting) · Recover missing audio or a failed import.
-- [How it works](#how-it-works) · Follow the audio through the app.
-  - [Results and limits](#results-and-limits) · Check the measurements and what they mean.
-  - [Frequently asked questions](docs/FAQ.md) · File formats, privacy and common mistakes.
-- [Build from source](#build-from-source) · Set up offline processing.
-  - [Run the tests](#run-the-tests) · Check sample playback and real processing separately.
-  - [Project directory](docs/INDEX.md) · Find the source, scripts, test data and guides.
-- [Contribute](#contribute) · Report an issue, submit a change or review licenses.
+[Quick start](#get-started) · [Recording](#clean-up-a-recording) · [Mixing](#mix-an-interview) · [How it works](#how-it-works) · [Results](#results-and-limits) · [Build](#build-from-source) · [Tests](#run-the-tests) · [Contribute](#contribute)
 
 ## Get started
 
-Extract the entire ZIP first. On Windows, right-click it and choose **Extract All**. Open the folder that contains **index.html**.
+1. **Download [HushTake-0.3.zip](https://github.com/unik333/HushTake/releases/download/v0.3.0/HushTake-0.3.zip)** and extract the entire folder. On Windows, right-click the ZIP and choose **Extract All**.
+2. **Open `index.html`** in desktop Chrome or Edge. The app includes the models and runs offline without an account, API key or Python.
+3. **Choose Room noise or Quiet guest** to hear the same passage before and after cleanup. Press <kbd>A</kbd> to switch versions at any point.
 
-| What you have | What to open | What you can do |
-| --- | --- | --- |
-| Offline app with a `runtime` folder | `index.html` in desktop Chrome or Edge | Try examples, record, process files and export WAVs offline. |
-| GitHub source ZIP or checkout | `index.html` in desktop Chrome or Edge | Play the examples right away. [Build the runtime](#build-from-source) before opening your own files. |
-| Standalone listening demo | `HushTake-Listen.html` | Explore the preprocessed examples and mixer without installing Python. |
+| What you want to do | What to download |
+| --- | --- |
+| Clean your own audio | [Offline app](https://github.com/unik333/HushTake/releases/download/v0.3.0/HushTake-0.3.zip) with models, mixer and examples |
+| Try the mixer with sample voices | [Standalone demo](https://github.com/unik333/HushTake/releases/download/v0.3.0/HushTake-Listen.html) · Save the HTML file and open it locally |
+| Change the code | [Source](https://github.com/unik333/HushTake/archive/refs/heads/main.zip) · [Build the runtime](#build-from-source) to process your recordings |
 
-1. Choose **Room noise** to hear a solo recording or **Quiet guest** to hear three microphones.
-2. Let the same phrase play twice. The second pass uses full cleanup.
-3. Press **A** during playback to switch versions yourself. Listen for the end of a quiet word, then lower **Strength** if the ending fades.
-
-Want a guided first session? Open [the illustrated walkthrough](docs/START.html) locally after extraction. It includes the video, audio comparison and a link to the app.
+[User guide](docs/GUIDE.md) · [Troubleshooting](docs/GUIDE.md#troubleshooting) · [FAQ](docs/FAQ.md) · [Release notes and checksums](https://github.com/unik333/HushTake/releases/tag/v0.3.0)
 
 ## Clean up a recording
 
-Use the offline app or finish the [source setup](#build-from-source) first.
+Use the offline app or finish the [source setup](#build-from-source) first. For a guided tour, open `docs/START.html` inside the extracted folder.
 
 1. **Load audio.** Select **Open files** or choose **Record**, allow microphone access, speak and select **Stop & enhance**. Use **Save mic original** to keep your recorded take.
 2. **Wait for cleanup.** Keep the tab open. If you stop processing with **Cancel**, choose **Retry cleanup** to resume from the original.
-3. **Listen to the same words.** Press **Space** to play. Switch between **Original** and **Enhanced** with **A**. Adjust **Strength** until quieter words sound clear.
+3. **Listen to the same words.** Press <kbd>Space</kbd> to play. Switch between **Original** and **Enhanced** with <kbd>A</kbd>. Adjust **Strength** until quieter words sound clear.
 4. **Save the result.** Select **Download WAV** before closing the tab or loading a new recording. Play the saved file in another player to check it.
 
 The download uses **Strength**, even when you are listening to Original. Speaker volume only affects playback. Every export is **48 kHz, 16-bit mono PCM WAV**. Keep your source for stereo, metadata or its original encoding.
@@ -87,7 +81,7 @@ The examples use precomputed audio. Actual processing time depends on your devic
 
 In one test with **three synthetic voices on a shared recording**, the gap between the loudest and quietest measured speech passages fell from **11.04 dB to 2.62 dB**. This measures level balance. It cannot tell you whether the voices sound natural.
 
-[Listen to the WAV](docs/HushTake-Preview.wav) at **0:27** and **0:39** to compare that recording. The video uses separate microphones. [See test conditions, noise results and five-minute exports](TESTS.md).
+[See test conditions, noise results and five-minute exports](TESTS.md).
 
 - **Length.** Each input can be up to ten minutes. The documented longer export tests cover five minutes. More tracks use more memory.
 - **Sound.** Music, clipping, strong echo and overlapping speech can leave artifacts. Lower Strength if you hear speech damage.

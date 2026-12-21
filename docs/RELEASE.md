@@ -13,7 +13,9 @@ Use this checklist when preparing a downloadable build. The source ZIP and the o
 
 ## 2. Build the downloads
 
-From the project root, use Python 3.10 or newer.
+On GitHub, open [Build release files](https://github.com/unik333/HushTake/actions/workflows/release.yml), select **Run workflow** and choose the revision to package. When the job finishes, download and extract the **hushtake-downloads** artifact within seven days. This manual build prepares files for review. Publishing is a separate step.
+
+To build locally, use Python 3.10 or newer in the project root.
 
 ```sh
 python tools/pack.py
@@ -25,13 +27,13 @@ python tools/release.py
 | --- | --- |
 | HushTake-0.3.zip | Offline app, model files, examples, guides and notices |
 | HushTake-Listen.html | Standalone player for the precomputed samples |
-| SHA256SUMS.txt | Expected SHA-256 digest for the offline ZIP |
+| SHA256SUMS.txt | Offline ZIP checksum, plus the demo checksum for the GitHub build |
 
 Check that the ZIP hash matches the first field of the checksum file. From the project root, run the matching command.
 
 - Windows PowerShell · `Get-FileHash .\\dist\\HushTake-0.3.zip -Algorithm SHA256`
 - macOS · `shasum -a 256 dist/HushTake-0.3.zip`
-- Linux · `sha256sum dist/HushTake-0.3.zip`
+- Linux · `cd dist && sha256sum -c SHA256SUMS.txt`
 
 ## 3. Rehearse the first session
 

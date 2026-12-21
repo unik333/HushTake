@@ -1,24 +1,15 @@
-name: Publish HushTake 0.3
+name: Build release files
 on:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/release.yml']
+  workflow_dispatch:
 permissions:
   contents: read
-
-# Only package the exact revision that passed HushTake checks.
-env:
-  SOURCE_REVISION: 566af6d7ddc8f68063b80835cd2f0d62726285f3
-
 jobs:
   package:
-    if: github.repository == 'unik333/HushTake' && github.event.before == '566af6d7ddc8f68063b80835cd2f0d62726285f3'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ env.SOURCE_REVISION }}
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -32,51 +23,11 @@ jobs:
           cd dist
           sha256sum -c SHA256SUMS.txt
           sha256sum HushTake-Listen.html >> SHA256SUMS.txt
-          unzip -tq HushTake-0.3.zip
+          for archive in *.zip; do unzip -tq "$archive"; done
       - uses: actions/upload-artifact@v4
         with:
-          name: hushtake-0.3
+          name: hushtake-downloads
           path: dist/
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 7
           compression-level: 0
-
-  publish:
-    needs: package
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: hushtake-0.3
-      - name: Publish verified files and check the downloads
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          set -eu
-          sha256sum -c SHA256SUMS.txt
-          cat > notes.md <<'NOTES'
-          **Download HushTake-0.3.zip to clean up your own audio.** Extract the entire folder and open `index.html` in desktop Chrome or Edge. The offline package includes the speech models, so you can disconnect before opening a recording.
-
-          **Just listening?** Download `HushTake-Listen.html` and open it locally. Compare the solo and three-person examples without installing anything.
-
-          ### What’s included
-
-          - One strength slider with instant Original and Enhanced comparison
-          - Automatic noise reduction and leveling for solo or group recordings
-          - Up to four synchronized microphone files, split stereo input and 48 kHz WAV export
-
-          [Recording guide](https://github.com/unik333/HushTake/blob/v0.3.0/docs/GUIDE.md) · [Test results and limits](https://github.com/unik333/HushTake/blob/v0.3.0/TESTS.md) · [Licenses](https://github.com/unik333/HushTake/blob/v0.3.0/THIRD_PARTY.md)
-
-          The source archives require a runtime build. SHA256SUMS.txt covers the offline ZIP and listening demo.
-          NOTES
-          gh release create v0.3.0 HushTake-0.3.zip HushTake-Listen.html SHA256SUMS.txt \
-            --title 'HushTake 0.3 · Offline speech cleanup for solo and group recordings' \
-            --target "$SOURCE_REVISION" --notes-file notes.md
-          gh release download v0.3.0 --dir verify
-          cd verify
-          sha256sum -c ../SHA256SUMS.txt
-          cmp ../SHA256SUMS.txt SHA256SUMS.txt
