@@ -1,0 +1,4 @@
+# Browser and measurement tests only. Runtime packaging uses the Python standard library.
+playwright>=1.48,<2
+numpy>=1.26,<3
+scipy>=1.12,<2

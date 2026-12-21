@@ -1,0 +1,25 @@
+# pack.py builds the platform-independent runtime locally.
+runtime/
+.cache/
+dist/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+# Keep personal recordings and downloaded models out of source control.
+*.wav
+*.mp3
+*.m4a
+*.ogg
+*.flac
+*.webm
+*.mov
+*.mp4
+*.onnx
+*.zip
+!tests/LJ-reference.wav
+!docs/HushTake-Preview.wav
+.env
+.env.*
+!docs/HushTake.mp4

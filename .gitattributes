@@ -1,0 +1,9 @@
+* text=auto
+*.js text eol=lf
+*.py text eol=lf
+*.wav binary
+*.ttf binary
+*.png binary
+assets/demo.js -diff linguist-generated=true
+runtime/*.js -diff linguist-generated=true
+*.mp4 binary

@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src blob:; script-src 'self' blob: 'wasm-unsafe-eval'; worker-src blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>HushTake · Enhance speech</title>
+  <link rel="stylesheet" href="src/style.css">
+  <link rel="icon" href="assets/icon.svg">
+</head>
+<body>
+<svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 40 40"><path d="M3 17v6m7-14v22m7-27v32m7-24v16m7-18v20m6-13v6" stroke-width="4.6"/></symbol>
+  <symbol id="i-guide" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.25"/><path d="M9.3 9a2.7 2.7 0 0 1 5.4 0c0 2.4-2.7 2.1-2.7 4.2M12 16.5h.01"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 15v3q0 2 2 2h12q2 0 2-2v-3"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1M12 19v3"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v3q0 2 2 2h12q2 0 2-2v-3"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4.6c0-1.25.9-1.7 1.95-1.1l12.1 7.4c.95.6.95 1.6 0 2.2l-12.1 7.4C6.9 21.1 6 20.65 6 19.4Z" stroke="none" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4.5"/></symbol>
+  <symbol id="i-skip" viewBox="0 0 24 24"><path d="m14.5 1.8 4.8 3.6-5 3.1M19 5.4h-8a8 8 0 1 0 8.4 8.5"/><path d="M13.2 10h-3l-.3 2.9q3.8-1 3.6 1.9c-.1 1.8-2.8 2.1-3.7.9" stroke-width="1.5"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M9.5 1.8 4.7 5.4l5 3.1M5 5.4h8a8 8 0 1 1-8.4 8.5"/><path d="M14 10h-3l-.3 2.9q3.8-1 3.6 1.9c-.1 1.8-2.8 2.1-3.7.9" stroke-width="1.5"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 4v5h5M4.5 8.5A8.5 8.5 0 1 1 4 15"/></symbol>
+  <symbol id="i-magic" viewBox="0 0 24 24"><path d="M10 4q.7 8.3 8 9-7.3.7-8 9-.7-8.3-8-9 7.3-.7 8-9Zm9-2v6m-3-3h6"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 10v4m5-8v12m5-15v18m5-13v8m5-6v4"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 4 5v7q0 6 8 10 8-4 8-10V5zM8.5 11.5l2.5 2.4 4.8-5"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6q-2 0-2 2v14q0 2 2 2h12q2 0 2-2V9l-6-6v6h6M9 13v3m3-5v7m3-5v3"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></symbol>
+</svg>
+<header>
+  <div class="wrap top">
+    <div class="brand"><svg><use href="#logo"/></svg>HushTake</div>
+    <div class="right"><span class="online"><i></i>Runs offline</span><button id="help"><svg><use href="#i-guide"/></svg>Quick guide</button></div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="intro">
+    <div><h1>Clean up speech<span class="dot">.</span></h1><p>Reduce room noise and balance voices without uploading your audio.</p></div>
+    <div class="buttons">
+      <button class="secondary" id="record"><svg><use href="#i-mic"/></svg>Record</button>
+      <button class="solid" id="choose"><svg><use href="#i-up"/></svg>Open files</button>
+    </div>
+    <input type="file" id="file" multiple accept="audio/*,.wav,.mp3,.m4a,.aac,.flac,.ogg,.webm,.opus,.mp4,.mov" hidden>
+  </section>
+  <section id="listen" aria-label="Listen to examples">
+    <strong>Hear the difference</strong>
+    <button id="room"><svg><use href="#i-play"/></svg>Room noise</button>
+    <button id="guest"><svg><use href="#i-play"/></svg>Quiet guest</button>
+    <span id="cue" role="status">The same phrase plays twice, before and after cleanup.</span>
+  </section>
+  <div class="flash" id="message" role="alert" hidden><span></span><button aria-label="Dismiss" id="dismiss"><svg><use href="#i-close"/></svg></button></div>
+  <div class="workspace">
+    <section class="left">
+      <div class="player">
+        <div class="phead">
+          <div class="title"><div class="filemark"><svg><use href="#i-wave"/></svg></div>
+            <div class="details">
+              <div class="name"><strong id="name">Room noise.wav</strong><small id="sample">Demo</small></div>
+              <div id="meta">Loading example…</div>
+            </div>
+          </div>
+          <div class="switch" role="group" aria-label="Compare playback">
+            <button id="before" aria-pressed="false">Original</button>
+            <button id="after" aria-pressed="true"><svg><use href="#i-magic"/></svg>Enhanced</button>
+          </div>
+        </div>
+        <div id="timeline">
+          <canvas id="wave" aria-hidden="true"></canvas>
+          <input id="seek" type="range" min="0" max="1000" step="any" value="0" aria-label="Seek through audio">
+        </div>
+        <div class="transport">
+          <div class="clock"><span id="now">0:00</span><span class="slash">/</span><span id="length">0:00</span></div>
+          <div class="controls">
+            <button id="back" aria-label="Back five seconds"><svg><use href="#i-back"/></svg></button>
+            <button id="play" aria-label="Play"><svg><use href="#i-play"/></svg></button>
+            <button id="skip" aria-label="Forward five seconds"><svg><use href="#i-skip"/></svg></button>
+          </div>
+          <div class="volume"><button id="mute" aria-label="Mute"><svg><use href="#i-vol"/></svg></button><input type="range" id="vol" min="0" max="100" value="85" aria-label="Playback volume"></div>
+        </div>
+      </div>
+    </section>
+    <section class="settings" aria-label="Speech cleanup">
+      <div class="shead"><h2>Speech cleanup</h2><span id="state" role="status"></span></div>
+      <p class="explain">Lower the strength to bring back more of the original recording.</p>
+      <div class="adjust">
+        <label for="mix">Strength <output for="mix" id="amount">100%</output></label>
+        <input class="slider" type="range" min="0" max="100" value="100" id="mix">
+        <div class="ends"><span>Original</span><span>Full cleanup</span></div>
+      </div>
+      <div class="status" id="status" hidden>
+        <div class="statusrow"><b id="stage" role="status">Loading audio</b><span id="elapsed" aria-label="Elapsed time"></span><button id="cancel">Cancel</button></div>
+        <progress max="100" value="0" id="progress"></progress>
+        <span id="wait">You can play the original while you wait.</span>
+      </div>
+      <div class="export">
+        <button class="accent" id="save"><svg><use href="#i-down"/></svg><span>Download WAV</span></button>
+        <button class="accent" id="retry" hidden><svg><use href="#i-reset"/></svg>Retry cleanup</button>
+        <small>48 kHz · 16-bit · Mono</small>
+      </div>
+    </section>
+  </div>
+  <div class="importer">
+      <div class="inputtype" id="inputtype">
+        <span id="routing">Import</span>
+        <select id="routingChoice" aria-labelledby="routing">
+          <option value="mix">Mixed audio or separate files</option>
+          <option value="stereo">Split left and right microphones</option>
+        </select>
+        <button id="example">Try 3 voices</button>
+      </div>
+      <button class="dropzone" id="drop">
+        <span class="dropicon"><svg><use href="#i-file"/></svg></span>
+        <span><strong>Drop audio here <span>or <u>browse files</u></span></strong><small>One mix or up to 4 synced tracks · 10 min each</small></span>
+      </button>
+
+  </div>
+  <section id="mixer" hidden>
+    <div class="shead"><h2>Microphone mixer</h2><button id="flat">Reset tracks</button></div>
+    <p>Tracks start together. Delay a mic to move it later. Each track download keeps its own timing and level.</p>
+    <div id="channels"></div>
+  </section>
+  <template id="channel-template">
+    <div class="channel">
+      <div class="tracktitle"><span class="number"></span><b class="trackName"></b></div>
+      <div class="fader"><input class="slider gain" type="range" min="-24" max="12" value="0"><output class="db"></output></div>
+      <label class="offset">Delay <input class="delay" type="number" min="0" max="60000" value="0" step="1"> ms</label>
+      <button class="muteTrack">Mute</button>
+      <button class="stem"><svg><use href="#i-down"/></svg>Track WAV</button>
+    </div>
+  </template>
+  <footer><span><svg><use href="#i-shield"/></svg>Audio stays on this device.</span><button id="raw" hidden>Save mic original</button><button id="demo" hidden>Solo demo</button><button id="about">How it works</button></footer>
+  <noscript>This app needs JavaScript. Open the extracted index.html in a desktop browser.</noscript>
+</main>
+<dialog id="guide">
+  <button class="close" aria-label="Close"><svg><use href="#i-close"/></svg></button>
+  <h2>Quick guide</h2>
+  <p><b>Open files or record.</b> Cleanup starts as soon as your audio opens. Keep this tab open until the download button is ready.</p>
+  <p><b>Compare the sound.</b> Play a few seconds and switch between Original and Enhanced. If a quiet word fades, lower Strength. The WAV uses your strength setting even while you preview Original.</p>
+  <p><b>Recording several people?</b> Open one mixed recording or select up to four synced microphone files together. For two microphones on opposite sides of one stereo file, choose Split left and right microphones before importing.</p>
+  <p class="muted">Space plays or pauses. A switches the comparison. Left and right arrows jump five seconds. Save your work before opening a new file or closing this tab.</p>
+</dialog>
+<dialog id="info">
+  <button class="close" aria-label="Close"><svg><use href="#i-close"/></svg></button>
+  <h2>How it works</h2>
+  <p>HushTake reduces noise with UL-UNAS and adjusts speech levels automatically. It works directly on the recorded voice. For recordings with very little high-frequency detail, LavaSR fills in the upper frequencies.</p>
+  <p>Overlapping voices stay together in one mixed recording. Separate microphone tracks let you adjust or save each person independently.</p>
+  <p>Processing runs locally in this browser. Strong cleanup can soften quiet speech or remove music. Check the result before sharing it.</p>
+  <p class="muted">HushTake 0.3 · Independent open-source project. The solo demo uses LJ Speech with simulated room noise. The group demo uses synthetic voices.</p>
+</dialog>
+<dialog id="recorder" aria-labelledby="recordHeading">
+  <h2 id="recordHeading">Recording</h2>
+  <p id="recText">Allow microphone access to start.</p>
+  <div id="recTime">0:00</div>
+  <div class="buttons"><button id="discard" class="secondary">Discard</button><button id="stop" class="solid" disabled><svg><use href="#i-stop"/></svg>Stop &amp; enhance</button></div>
+</dialog>
+<script src="runtime/manifest.js"></script>
+<script src="src/engine.js"></script>
+<script src="src/runtime.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/import.js"></script>
+<script src="src/mixer.js"></script>
+<script src="assets/demo.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>

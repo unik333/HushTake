@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' file:; img-src 'self' file:; font-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>HushTake · First listen</title>
+<style>
+@font-face{font-family:Manrope;src:url(../assets/Manrope.ttf)}
+*{box-sizing:border-box}
+body{margin:0;color:#20211f;background:#f8f7f2;font:16px/1.6 Manrope,Arial,sans-serif}
+main,header,footer{width:min(1100px,90%);margin:auto}
+header,footer,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header,footer{padding:22px 0;font-size:14px;font-weight:700}
+strong.brand{display:flex;align-items:center;gap:10px;font-size:22px;letter-spacing:-1px}
+nav{gap:22px}
+a{color:inherit;text-underline-offset:4px}
+header a{text-decoration:none}
+header a:hover{text-decoration:underline}
+.hero{display:grid;grid-template-columns:0.88fr 1.38fr;align-items:center;gap:5%;margin:50px 0 60px}
+h1,h2,h3,p{margin:0 0 14px}
+h1{font-size:clamp(42px,5vw,66px);line-height:1.06;letter-spacing:-.06em;font-weight:800}
+h2{font-size:clamp(26px,3vw,38px);line-height:1.15;letter-spacing:-.045em}
+p{max-width:64ch;color:#494b46}
+.eyebrow{letter-spacing:.13em;font-size:12px;font-weight:800;color:#a13913;text-transform:uppercase}
+video{display:block;width:100%;aspect-ratio:16/9;background:#20211f;border-radius:16px}
+figure{margin:0}figcaption,small{display:block;font-size:14px;color:#575a54;margin-top:10px}
+section{border-top:1px solid #d6d6ca;padding:36px 0}
+.cta,button{font:700 15px Manrope,Arial,sans-serif;cursor:pointer;display:inline-block;border:1px solid #b9bbb4;border-radius:24px;color:#20211f;background:transparent;text-decoration:none;padding:11px 17px}
+.cta{background:#20211f;color:white;border-color:#20211f;padding:14px 23px;margin:10px 0}
+.cta:hover,button:hover,button[aria-pressed=true]{color:#20211f;background:#ff956a;border-color:#ff956a}
+audio{width:100%;margin:12px 0;background:#f1f3f4;border-radius:30px}
+.buttons{display:flex;flex-wrap:wrap;gap:10px}
+ol{display:grid;grid-template-columns:repeat(3,1fr);padding:0;gap:28px;list-style:none;counter-reset:step}
+li{counter-increment:step}
+li:before{content:"0" counter(step);display:block;color:#a13913;font-size:16px;font-weight:800;margin:4px 0 10px}
+details{border-bottom:1px solid #ddddd4;padding:15px 0}
+summary{font-weight:800;cursor:pointer}details p{margin-top:12px}
+@media(max-width:760px){.hero,ol{display:block}.hero{margin:24px 0}figure{margin-top:24px}li{margin:22px 0}nav{gap:16px}section{padding:26px 0}button{font-size:14px;padding:9px 12px}}
+</style>
+</head>
+<body>
+<header><strong class="brand"><img src="../assets/icon.svg" width="36" height="36" alt="">HushTake</strong>
+<nav><a href="#listen">Listen</a><a href="#start">First recording</a><a href="#help">Help</a></nav></header>
+<main>
+<div class="hero">
+<div><p class="eyebrow">HushTake 0.3 · Listening guide</p>
+<h1>Can you hear the quiet guest?</h1>
+<p>Hear how speech cleanup changes the last voice in a conversation. Keep your volume fixed for both passes.</p>
+<a class="cta" href="../index.html">Open HushTake →</a>
+<small>Both examples work in the source package. Your own files need the full offline app.</small></div>
+<figure><video controls playsinline preload="metadata" poster="HushTake.png" src="HushTake.mp4" aria-label="Room noise and three-microphone comparison"></video>
+<figcaption>Three separate microphones · Original at 0:09.5 · Enhanced at 0:16</figcaption></figure>
+</div>
+<section id="listen">
+<p class="eyebrow">01 / Compare</p><h2>One microphone, three voices</h2>
+<p>This time, the voices share a single track. Use the buttons to compare the same passage or play the complete WAV. Listen for room noise between words and the quietest syllables.</p>
+<audio controls preload="metadata" src="HushTake-Preview.wav" aria-label="Solo voice and shared microphone comparisons"></audio>
+<div class="buttons"><button data-start="0" data-end="13">Solo · Original</button><button data-start="13" data-end="27">Solo · Enhanced</button><button data-start="27" data-end="39">Group · Original</button><button data-start="39" data-end="52">Group · Enhanced</button></div>
+<small id="status" role="status">The examples use public-domain speech and synthetic voices.</small>
+</section>
+<section id="start"><p class="eyebrow">02 / First recording</p><h2>From a raw take to a WAV</h2>
+<ol><li><h3>Open or record</h3><p>Extract the full offline ZIP. Open the app in desktop Chrome or Edge. Choose <b>Open files</b> or <b>Record</b>. For separate microphones, select up to four synced files together.</p></li>
+<li><h3>Check a quiet word</h3><p>When cleanup finishes, press <b>Space</b> to play and <b>A</b> to compare. If a word fades, lower <b>Strength</b> until it sounds clear again.</p></li>
+<li><h3>Save the mix</h3><p>Choose <b>Download WAV</b> before you close the tab. The file uses your strength and mixer settings. For a new microphone take, also choose <b>Save mic original</b>.</p></li></ol>
+<a href="../index.html" class="cta">Try the player →</a>
+</section>
+<section id="help"><p class="eyebrow">03 / Help</p><h2>Before you export</h2>
+<details><summary>The samples play. Why does my file fail?</summary><p>The samples are ready to play. Your recording needs the model files in the runtime folder. Extract the complete offline app or follow Build from source in README.md. Reopen the app and try a short PCM WAV.</p></details>
+<details><summary>How do I adjust just one person?</summary><p>Use one file per microphone. For a stereo file with different microphones on each side, choose <b>Split left and right microphones</b> before import. You cannot unmix people who share one microphone.</p><a href="Mixer.png">View mixer screenshot</a></details>
+<details><summary>Why is the export different from the original?</summary><p>The output is a 48 kHz, 16-bit mono WAV. The preview switch does not change the export. The saved mix follows Strength and the track controls. Keep your source recording for the original channels and format.</p></details>
+</section></main>
+<footer>HushTake · Offline speech cleanup <a href="#listen">Back to the comparisons ↑</a></footer>
+<script>
+const audio=document.querySelector('audio'), buttons=[...document.querySelectorAll('button')], info=document.querySelector('#status');
+let active=null;
+function show(button){
+  active=button;
+  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+  info.textContent=button?'Playing '+button.textContent:'Use the audio controls to play the complete comparison.';
+}
+buttons.forEach(b=>b.onclick=async()=>{
+  if(active===b&&!audio.paused){audio.pause();return}
+  show(b);
+  audio.currentTime=Number(b.dataset.start);
+  try{await audio.play()}catch{show(null);info.textContent='Open HushTake-Preview.wav in the docs folder to hear the comparison.'}
+});
+audio.ontimeupdate=()=>{if(active&&audio.currentTime>=Number(active.dataset.end))audio.pause()};
+audio.onpause=()=>show(null);
+audio.onseeking=()=>{if(active&&(audio.currentTime<Number(active.dataset.start)-.1||audio.currentTime>Number(active.dataset.end)+.1))show(null)};
+</script></body></html>

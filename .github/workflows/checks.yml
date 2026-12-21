@@ -1,0 +1,42 @@
+name: HushTake checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check scripts and documentation
+        run: |
+          for script in src/*.js assets/demo.js; do node --check "$script"; done
+          python tools/check.py
+      - name: Install test dependencies
+        run: |
+          python -m pip install -r requirements-dev.txt
+          python -m playwright install --with-deps chromium
+      - name: Check sample playback without model downloads
+        run: |
+          python tools/demo.py
+          python tests/listen.py
+          python tests/standalone.py
+      - name: Fetch and verify runtime
+        run: python tools/pack.py
+      - name: Check offline processing and exports
+        run: |
+          python tests/smoke.py
+          python tests/noise.py
+          python tests/conversations.py
+      - name: Validate offline archive
+        run: python tools/release.py

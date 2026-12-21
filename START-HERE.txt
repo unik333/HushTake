@@ -1,0 +1,25 @@
+HushTake 0.3
+
+Open docs/START.html for the illustrated walkthrough and audio examples.
+If the runtime folder is present, you can work offline straight away.
+If you have the source only, see Build from source in README.md.
+For timed examples, click Room noise or Quiet guest in the player.
+
+1. Extract the entire ZIP into a new folder. On Windows, choose Extract All.
+2. Open index.html in desktop Chrome or Edge.
+3. Choose Open files or Record. Cleanup starts automatically.
+4. Play your audio. Switch between Original and Enhanced.
+5. Click Download WAV.
+
+The Strength slider starts at 100%. If a word sounds thin or fades out,
+move it left while listening. This brings some of the original sound back.
+
+For several people in one recording, open the file normally.
+For separate microphones, select up to four synced files together.
+For two microphones on opposite stereo channels, choose Split left and
+right microphones before you open the file.
+
+Keep this tab open while cleanup runs. Save the result before closing
+the tab or loading another file. Save mic original keeps a recording
+made with the Record button. HushTake runs locally with the included
+files. The full offline ZIP needs no account, Python or internet access.
