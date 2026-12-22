@@ -1,6 +1,6 @@
 # Using HushTake
 
-[Home](../README.md) · [Directory](INDEX.md) · [FAQ](FAQ.md) · [Watch a comparison](HushTake.mp4) · [Listen to the examples](HushTake-Preview.wav)
+[Home](../README.md) · [Directory](INDEX.md) · [FAQ](FAQ.md) · [Watch a comparison](https://unik333.github.io/HushTake/) · [Listen to the examples](HushTake-Preview.wav)
 
 ## First listen
 
