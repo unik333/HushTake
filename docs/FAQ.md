@@ -20,7 +20,7 @@ Yes. The complete offline ZIP includes the runtime. Extract it and open `index.h
 
 ## Which file should I use first?
 
-Try a short PCM WAV with audible speech. Compressed formats such as MP3 and M4A depend on the browser decoder. HushTake exports audio only. Keep each input under ten minutes for a first test and split longer recordings beforehand.
+Try a short PCM WAV with audible speech. Compressed formats such as MP3 and M4A depend on the browser decoder. HushTake exports audio only. For a first test keep the input short. Each file can be up to 30 minutes and one import can hold up to 30 minutes of audio in total, so split longer recordings beforehand.
 
 ## Can I isolate two guests on one microphone?
 
