@@ -37,6 +37,10 @@ async function waveInfo(file) {
 // PCM and takes the tab down with it; reading the container's duration from
 // metadata costs one header parse and refuses it first.
 const MAX_FILE_BYTES = 256*1024*1024;
+// Each track is held twice, original and cleaned, at 48 kHz mono float32.
+// That takes about 23 MB a minute across the two buffers.
+const MAX_TOTAL_SECONDS = 30*60;
+const MAX_UNKNOWN_BYTES = 32*1024*1024;
 async function probeDuration(file) {
   const url = URL.createObjectURL(file), audio = document.createElement('audio');
   audio.preload = 'metadata';
@@ -46,6 +50,9 @@ async function probeDuration(file) {
       const done = value => { clearTimeout(timer); resolve(value); };
       timer = setTimeout(()=>done(NaN),6000);
       audio.onloadedmetadata = () => done(audio.duration);
+      audio.ondurationchange = () => {
+        if (Number.isFinite(audio.duration) && audio.duration>0) done(audio.duration);
+      };
       audio.onerror = () => done(NaN);
       audio.src = url;
     });
@@ -54,7 +61,12 @@ async function probeDuration(file) {
     URL.revokeObjectURL(url);
   }
 }
+async function fileDuration(file) {
+  const info=await waveInfo(file);
+  return info ? info.frames/info.rate : probeDuration(file);
+}
 function checkDuration(seconds) {
+  const LIMIT = 30*60;
   if (!Number.isFinite(seconds) || seconds < .35) throw Error('The clip is too short. Record at least a few words.');
   if (seconds > LIMIT+.001) throw Error('This track is '+time(seconds)+' long. The limit is 10 minutes per recording.');
 }
@@ -124,6 +136,7 @@ async function readAudio(file,split,report) {
     if(file.size>MAX_FILE_BYTES) throw Error('This file is '+Math.round(file.size/1048576)+' MB. Open a recording under 256 MB, or a clip of 10 minutes or less.');
     const known=await probeDuration(file);
     if(Number.isFinite(known) && known>0) checkDuration(known);
+    else if(file.size>MAX_UNKNOWN_BYTES) throw Error('This file is '+Math.round(file.size/1048576)+' MB and its length could not be read. Convert it to WAV, or trim it to a clip of 30 minutes or less.');
     const ctx=new OfflineAudioContext(1,1,RATE);
     let decoded;
     try { decoded=await ctx.decodeAudioData(await file.arrayBuffer()); }
@@ -146,6 +159,15 @@ async function readAudio(file,split,report) {
 }
 async function loadTracks(files,split,report) {
   if (files.length>4 || (split && files.length!==1)) throw Error('Select up to four microphone files, or one stereo file to split.');
+  let total=0;
+  for(const file of files) {
+    const seconds=await fileDuration(file);
+    if(Number.isFinite(seconds) && seconds>0) {
+      checkDuration(seconds);
+      total+=seconds;
+    }
+  }
+  if(total>MAX_TOTAL_SECONDS) throw Error('These recordings add up to '+time(total)+'. Clean up '+time(MAX_TOTAL_SECONDS)+' or less at a time, then work in passes.');
   const tracks=[];
   for(let i=0;i<files.length;i++) {
     const show=part=>report((i+part)/files.length,'Opening track '+(i+1)+' of '+files.length);
