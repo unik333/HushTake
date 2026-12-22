@@ -34,6 +34,9 @@ css += """
 details{margin:18px 0;color:#575953;font-size:13px;line-height:1.55}
 summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere}
 """
+clip = base64.b64encode((ROOT/"docs/HushTake.mp4").read_bytes()).decode()
+page = page.replace('src="docs/HushTake.mp4"','src="data:video/mp4;base64,'+clip+'"')
+page = page.replace("media-src 'self' blob:","media-src 'self' blob: data:")
 page = page.replace('<link rel="stylesheet" href="src/style.css">','<style>'+css+'</style>')
 page = page.replace('</main>',"""<details><summary>Audio credits and licenses</summary><p>Solo demo from LJ Speech by Keith Ito and Linda Johnson with simulated noise. Group demo rendered with Flite voices rms, slt and awb. The full offline edition supports user recordings.</p><pre>"""+html.escape(read('LICENSE')+'\n'+read('licenses/Manrope.txt'))+'</pre></details></main>')
 hashes=[]
