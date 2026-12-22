@@ -95,7 +95,7 @@ In one test with **three synthetic voices on a shared recording**, the gap betwe
 
 [See test conditions, noise results and five-minute exports](TESTS.md).
 
-- **Length.** Each input can be up to ten minutes. The documented longer export tests cover five minutes. More tracks use more memory.
+- **Length.** Each file can be up to 30 minutes, and one import can hold up to 30 minutes of audio in total. The documented longer export tests cover five minutes. More tracks use more memory.
 - **Sound.** Music, clipping, strong echo and overlapping speech can leave artifacts. Lower Strength if you hear speech damage.
 - **Privacy.** The offline smoke test detected no HTTP or HTTPS requests. Building from source downloads model files once. Never post private audio in a public issue.
 
