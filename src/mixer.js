@@ -72,6 +72,6 @@ function remix() {
   dry=mixTracks(tracks,'dry'); wet=mixTracks(tracks,'wet');
   if (!wet) after=false;
   position=Math.min(position,dry.duration);
-  resize();sync();
+  resize();measurePeaks();sync();
   if(resume && position<dry.duration) play();
 }

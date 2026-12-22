@@ -6,7 +6,6 @@ const time = t => Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 const runtime = new HushRuntime();
 let micOriginal = null, tracks = [];
 let dry, wet, after = true, demo = true, filename;
-let userAudio = false;
 let position = 0, playback, ctx, volume, beforeMute = 85, animation;
 let busy = false, exporting = false, stopped = false;
 let comparison = null, exampleLoaded = true;
@@ -62,7 +61,7 @@ $('mix').oninput = () => monitor(true);
 // A single canvas displays measured audio peaks. Recompute envelopes only on resize
 // or replacement, never rescan an entire recording during playback.
 const wave = $('wave'), pen = wave.getContext('2d');
-let columns = 0, dryPeaks = [], wetPeaks = [];
+let columns = 0, dryPeaks = [], wetPeaks = [], peaksTimer = 0;
 function analyze(buffer, count) {
   if (!buffer) return [];
   const x = buffer.getChannelData(0), result = new Float32Array(count);
@@ -74,13 +73,19 @@ function analyze(buffer, count) {
   }
   return result;
 }
+// Measuring a ten-minute track costs about 33 ms and a window drag fires this
+// dozens of times a second. Measure once the width settles, never mid-drag.
+function measurePeaks() {
+  clearTimeout(peaksTimer); peaksTimer = 0;
+  dryPeaks = analyze(dry,columns); wetPeaks = analyze(wet,columns);
+}
 function resize() {
   const w = wave.clientWidth, h = wave.clientHeight;
   const scale = Math.min(devicePixelRatio,2);
   wave.width = w*scale; wave.height = h*scale;
   pen.setTransform(scale,0,0,scale,0,0);
-  columns = Math.max(1,Math.floor(w/(w<430 ? 3.4 : 4)));
-  dryPeaks = analyze(dry,columns); wetPeaks = analyze(wet,columns);
+  const next = Math.max(1,Math.floor(w/(w<430 ? 3.4 : 4)));
+  if (next !== columns) { columns = next; if (!peaksTimer) peaksTimer = setTimeout(measurePeaks,150); }
   draw();
 }
 function current() {
@@ -166,7 +171,14 @@ function jump(t) {
 $('play').onclick = () => playback ? pause() : play();
 $('back').onclick = () => jump(current()-5);
 $('skip').onclick = () => jump(current()+5);
-$('seek').oninput = e => jump(dry.duration*Number(e.target.value)/1000);
+// One audio graph per animation frame, not one per pointer event: a drag fires
+// dozens of input events a second and each rebuild stops and restarts playback.
+let seekFrame = 0;
+$('seek').oninput = e => {
+  const t = dry.duration*Number(e.target.value)/1000;
+  cancelAnimationFrame(seekFrame);
+  seekFrame = requestAnimationFrame(()=>jump(t));
+};
 document.addEventListener('keydown',e=>{
   if (!dry || document.querySelector('dialog[open]') || e.altKey || e.metaKey || e.ctrlKey ||
       e.target.matches('input,textarea,select') || (e.target.matches('button:focus-visible') && e.code==='Space')) return;
@@ -174,27 +186,19 @@ document.addEventListener('keydown',e=>{
   if (id) { e.preventDefault(); $(id).click(); }
 });
 
-// The demo buttons replace whatever is loaded. Ask first when the user's own recording is at risk.
-function demoReplace() {
-  if (!userAudio) return true;
-  const ok = confirm('Replace the current recording with the demo? Your cleanup and any unsaved export will be lost.');
-  if (ok) userAudio = false;
-  return ok;
-}
 function swapWet(buffer) {
   const resume = !!playback;
   pause(); wet = buffer; after = !!buffer;
-  wetPeaks = analyze(wet,columns);
+  measurePeaks();
   if (resume) play();
 }
 function showDemo() {
-  if (!demoReplace()) return;
   exampleLoaded=true;
   pause(true); message();
   runtime.close(); micOriginal = null; tracks=[]; drawMixer();
   $('mix').value=100; demo = true; filename = 'Room noise.wav';
   dry = sampleBuffer(HushDemo.dry); wet = sampleBuffer(HushDemo.wet); after=true;
-  resize(); sync();
+  resize(); measurePeaks(); sync();
 }
 $('demo').onclick = showDemo;
 function stage(fraction,label,detail) {
@@ -203,7 +207,6 @@ function stage(fraction,label,detail) {
   if(detail) $('wait').textContent=detail;
 }
 function useExample() {
-  if (!demoReplace()) return;
   exampleLoaded=true;
   pause(true);runtime.close();message();micOriginal=null;demo=false;
   $('mix').value=100; filename='Roundtable · Demo';after=true;
@@ -265,7 +268,6 @@ async function enhance(incoming=null, mic=false) {
   stage(0,'Reading recording','You can listen to the original while you wait.');sync();
   try {
     if (incoming) {
-      userAudio = true;
       const files=Array.isArray(incoming)?incoming:[incoming];
       const split=!mic && $('routingChoice').value==='stereo';
       const input=await loadTracks(files,split,(p,label)=>{
@@ -278,7 +280,7 @@ async function enhance(incoming=null, mic=false) {
       $('mix').value=100;
       filename=tracks.length===1?files[0].name:split?files[0].name:'Microphone mix';
       demo=false;micOriginal=mic?files[0]:null;
-      drawMixer();resize();
+      drawMixer();resize();measurePeaks();
     }
     swapWet(null); sync();
     // Commit the mix and all stems together, even when a job is retried.
@@ -400,5 +402,9 @@ $('record').onclick = async () => {
 };
 window.addEventListener('pagehide',()=>{finishRecording(false);runtime.close();pause();});
 setVolume();
+// The demo payload is deferred, so it can arrive after this file runs.
 if (window.HushDemo) showDemo();
-else message('The demo assets are missing. Extract the complete ZIP before opening index.html.');
+else document.addEventListener('DOMContentLoaded',()=>{
+  if (window.HushDemo) showDemo();
+  else message('The demo assets are missing. Extract the complete ZIP before opening index.html.');
+});
