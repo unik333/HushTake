@@ -1,6 +1,6 @@
 'use strict';
 const RATE = 48000;
-const LIMIT = 600;
+const LIMIT = 1800;
 const monoBuffer = data => {
   const b = new AudioBuffer({length:data.length, numberOfChannels:1, sampleRate:RATE});
   b.copyToChannel(data,0);
