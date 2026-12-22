@@ -53,6 +53,7 @@ document.addEventListener('drop',e=>{e.preventDefault(); message('Open the full 
     digest=base64.b64encode(hashlib.sha256(js.encode()).digest()).decode()
     hashes.append("'sha256-"+digest+"'")
     return '<script>'+js+'</script>'
+page=page.replace('<!-- Inline demo for the standalone build -->','<script src="assets/demo.js"></script>')
 page=re.sub(r'<script(?: defer)? src="([^"]+)"></script>',embed,page)
 page=page.replace("script-src 'self' blob: 'wasm-unsafe-eval'",'script-src '+' '.join(hashes))
 out=ROOT/'dist/HushTake-Listen.html'

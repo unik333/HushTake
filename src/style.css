@@ -53,7 +53,7 @@ h1{font-size:clamp(38px,4.15vw,56px);letter-spacing:-.062em;line-height:1.12;fon
 .switch [aria-pressed=true] svg{color:var(--accent)}
 #timeline{position:relative;height:184px;flex:1;min-height:150px;margin:28px 0 18px}
 #wave,#seek{position:absolute;width:100%;height:100%;inset:0;display:block}
-#seek{opacity:0;cursor:crosshair}
+#seek{opacity:0;cursor:crosshair;--thumb:2px;--height:2px}
 #timeline:focus-within{outline:1px solid #ffffff66;outline-offset:2px}
 .transport{justify-content:space-between;border-top:1px solid #ffffff1c;padding-top:20px}
 .clock,.volume{width:31%}

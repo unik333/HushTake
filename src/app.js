@@ -31,11 +31,12 @@ function sync() {
   $('save').querySelector('span').textContent = exporting ? 'Preparing WAV…' : busy ? 'Enhancing…' : 'Download WAV';
   $('status').hidden = !busy;
   $('drop').hidden = busy;
-  $('listen').hidden = !exampleLoaded || locked;
-  $('sample').hidden = !demo;
-  $('demo').hidden = demo;
+  $('listen').hidden = !window.HushDemo || !exampleLoaded || locked;
+  $('example').hidden = !window.HushDemo;
+  $('sample').hidden = !window.HushDemo || !demo;
+  $('demo').hidden = !window.HushDemo || demo;
   $('raw').hidden = !micOriginal;
-  $('name').textContent = filename; $('name').title = filename;
+  $('name').textContent = $('name').title = filename || 'No recording';
   $('meta').textContent = dry ? (tracks.length>1?tracks.length+' mics · 48 kHz':'48 kHz · Mono') : 'Open your recording';
   $('length').textContent = dry ? time(dry.duration) : '0:00';
   updateMix(); draw();
@@ -415,9 +416,40 @@ $('record').onclick = async () => {
 };
 window.addEventListener('pagehide',()=>{finishRecording(false);runtime.close();pause();});
 setVolume();
-// The demo payload is deferred, so it can arrive after this file runs.
+// A worker can catch a missing local script even when opened from file://.
+async function loadDemo() {
+  const source = new Blob([`
+    self.window = self;
+    self.onmessage = ({data}) => {
+      try { importScripts(data); postMessage(self.HushDemo); }
+      catch { postMessage(null); }
+    };
+  `], {type:'text/javascript'});
+  const url = URL.createObjectURL(source);
+  let worker;
+  try {
+    worker = new Worker(url);
+    return await new Promise(resolve => {
+      worker.onmessage = ({data}) => resolve(data);
+      worker.onerror = () => resolve(null);
+      worker.postMessage(new URL('assets/demo.js', document.baseURI).href);
+    });
+  } finally {
+    worker?.terminate();
+    URL.revokeObjectURL(url);
+  }
+}
 if (window.HushDemo) showDemo();
-else document.addEventListener('DOMContentLoaded',()=>{
-  if (window.HushDemo) showDemo();
-  else message('The demo assets are missing. Extract the complete ZIP before opening index.html.');
-});
+else {
+  sync();
+  $('state').textContent = '';
+  loadDemo().catch(()=>null).then(data => {
+    window.HushDemo = data;
+    if (dry || busy || !$('message').hidden) return sync();
+    if (data) showDemo();
+    else {
+      sync();
+      message('The demo assets are missing. Extract the complete ZIP before opening index.html.');
+    }
+  });
+}
