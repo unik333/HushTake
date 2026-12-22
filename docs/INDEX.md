@@ -12,7 +12,7 @@
 
 ## Hear and inspect the examples
 
-- [Video](HushTake.mp4) · Solo cleanup and a three-microphone mix.
+- [Video](https://unik333.github.io/HushTake/) · Solo cleanup and a three-microphone mix, played in the page.
 - [Audio comparison](HushTake-Preview.wav) · A solo voice and three voices sharing one track.
 - [Player](HushTake.png) and [mixer](Mixer.png) · Full-size interface screenshots.
 - [Test report](../TESTS.md) · Listening timestamps, measured level differences and limitations.
