@@ -401,7 +401,7 @@ $('record').onclick = async () => {
     };
     s.rec.onerror = () => { if (capture===s) finishRecording(false); message('Could not record from that microphone.'); };
     s.rec.start(1000); s.started = performance.now();
-    $('stop').disabled=false; $('recText').textContent='Microphone on · Stops automatically before 10 minutes';
+    $('stop').disabled=false; $('recText').textContent='Microphone on · Stops automatically before 30 minutes';
     s.timer=setInterval(()=>{
       const t = (performance.now()-s.started)/1000;
       $('recTime').textContent = time(t);
