@@ -12,7 +12,7 @@ Press **A** while a word is playing to switch versions without losing your place
 
 Use the full offline app with the runtime folder. The standalone listening demo only plays the samples.
 
-- **Record** asks for browser permission. Choose **Stop & enhance** to process the take or **Discard** to abandon it. Recording stops automatically just before ten minutes. Choose **Save mic original** to keep the browser's original recording before opening another file.
+- **Record** asks for browser permission. Choose **Stop & enhance** to process the take or **Discard** to abandon it. Recording stops automatically just before 30 minutes. Choose **Save mic original** to keep the browser's original recording before opening another file.
 - **Open files** accepts recordings from your device. You can also drop files onto the page. Start with PCM WAV if you have a choice. MP3, M4A and other compressed formats depend on browser decoding. A video container may supply a readable audio track. Output is audio only.
 - **Mixed audio or separate files** is the default. One multichannel file becomes a mono mix. Select up to four synchronized files together for independent controls. The app treats each file as one microphone.
 - **Split left and right microphones** expects exactly one stereo file. Use it when different microphones were recorded on the two sides. For ordinary stereo audio, leave the default selected.
@@ -59,7 +59,7 @@ Click outside a slider or menu before using shortcuts. Native form controls keep
 | File is unreadable or silent | Listen to the source and try PCM WAV. If stereo channels cancel, split them first. Use clips at least 0.35 seconds long with audible speech. |
 | A quiet word disappears | Reduce Strength. If you have separate microphones, raise that channel slightly. |
 | Microphone unavailable | Check browser and system microphone permission or import a recording made in another app. |
-| Browser runs out of memory | Close other tabs and try shorter PCM WAV inputs or fewer tracks. Split recordings longer than ten minutes before import. |
+| Browser runs out of memory | Close other tabs and try shorter PCM WAV inputs or fewer tracks. Split recordings longer than 30 minutes, or imports that add up to more than 30 minutes of audio. |
 | The output sounds different from the preview | Compare with Enhanced selected. Check Strength, track gain, delay and mute before exporting. |
 
 Processing stays in the browser. Downloads remain on your device. Closing the tab or opening another take can discard unsaved work. For help, [report an issue](https://github.com/unik333/HushTake/issues/new/choose) using a synthetic example. Leave private audio out of the report.
