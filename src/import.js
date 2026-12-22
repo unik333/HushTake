@@ -68,7 +68,7 @@ async function fileDuration(file) {
 function checkDuration(seconds) {
   const LIMIT = 30*60;
   if (!Number.isFinite(seconds) || seconds < .35) throw Error('The clip is too short. Record at least a few words.');
-  if (seconds > LIMIT+.001) throw Error('This track is '+time(seconds)+' long. The limit is 10 minutes per recording.');
+  if (seconds > LIMIT+.001) throw Error('This track is '+time(seconds)+' long. The limit is 30 minutes per recording.');
 }
 function allocate(length) {
   return new AudioBuffer({length, numberOfChannels:1, sampleRate:RATE});
@@ -133,7 +133,7 @@ async function readAudio(file,split,report) {
   let buffers;
   if(fmt) buffers=await readPCM(file,fmt,split,report);
   else {
-    if(file.size>MAX_FILE_BYTES) throw Error('This file is '+Math.round(file.size/1048576)+' MB. Open a recording under 256 MB, or a clip of 10 minutes or less.');
+    if(file.size>MAX_FILE_BYTES) throw Error('This file is '+Math.round(file.size/1048576)+' MB. Open a recording under 256 MB, or a clip of 30 minutes or less.');
     const known=await probeDuration(file);
     if(Number.isFinite(known) && known>0) checkDuration(known);
     else if(file.size>MAX_UNKNOWN_BYTES) throw Error('This file is '+Math.round(file.size/1048576)+' MB and its length could not be read. Convert it to WAV, or trim it to a clip of 30 minutes or less.');
