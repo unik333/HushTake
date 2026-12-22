@@ -48,6 +48,7 @@
     <strong>Hear the difference</strong>
     <button id="room"><svg><use href="#i-play"/></svg>Room noise</button>
     <button id="guest"><svg><use href="#i-play"/></svg>Quiet guest</button>
+    <button id="watch" hidden><svg><use href="#i-play"/></svg>Watch the comparison</button>
     <span id="cue" role="status">The same phrase plays twice, before and after cleanup.</span>
   </section>
   <div class="flash" id="message" role="alert" hidden><span></span><button aria-label="Dismiss" id="dismiss"><svg><use href="#i-close"/></svg></button></div>
@@ -148,6 +149,12 @@
   <p>Overlapping voices stay together in one mixed recording. Separate microphone tracks let you adjust or save each person independently.</p>
   <p>Processing runs locally in this browser. Strong cleanup can soften quiet speech or remove music. Check the result before sharing it.</p>
   <p class="muted">HushTake 0.3 · Independent open-source project. The solo demo uses LJ Speech with simulated room noise. The group demo uses synthetic voices.</p>
+</dialog>
+<dialog id="clip" aria-labelledby="clipHeading">
+  <button class="close" aria-label="Close"><svg><use href="#i-close"/></svg></button>
+  <h2 id="clipHeading">Watch the comparison</h2>
+  <video controls playsinline preload="none" aria-label="Room noise and three-microphone comparison" src="docs/HushTake.mp4"></video>
+  <p class="muted">24.5 s. Solo cleanup, then the three-microphone mix compared at 0:09.5 and 0:16.</p>
 </dialog>
 <dialog id="recorder" aria-labelledby="recordHeading">
   <h2 id="recordHeading">Recording</h2>
