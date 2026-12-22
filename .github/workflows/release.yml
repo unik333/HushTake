@@ -1,8 +1,12 @@
 name: Build release files
 on:
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to create with this ZIP, for example v0.3.1. Leave empty to only build the artifact.'
+        required: false
 permissions:
-  contents: read
+  contents: write
 jobs:
   package:
     runs-on: ubuntu-latest
@@ -31,3 +35,14 @@ jobs:
           if-no-files-found: error
           retention-days: 7
           compression-level: 0
+      # The release asset is ~74 MB, which is larger than the browser tooling
+      # can upload, so the runner publishes it with the workflow token.
+      - name: Publish the release
+        if: github.event.inputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.event.inputs.tag }}" \
+            dist/HushTake-0.3.zip dist/SHA256SUMS.txt \
+            --title "HushTake ${{ github.event.inputs.tag }}" \
+            --notes "30 minutes per recording and 30 minutes in total per import, and the in-app recorder runs to 30 minutes. The import limit messages now say 30. The Pages deploy runs as its own job. No audio processing changes."
