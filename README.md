@@ -18,6 +18,8 @@ Runs from a folder on your disk, fully offline.</p>
 
 [![HushTake's player with the recorded waveform, Original and Enhanced comparison buttons and a single Strength slider](docs/HushTake.png)](https://unik333.github.io/HushTake/)
 
+https://github.com/user-attachments/assets/15d9eacd-a3b2-41f8-9bef-d852b215c9ab
+
 **Can you hear the last guest?** In the [demo clip](https://unik333.github.io/HushTake/) (24.5 s), compare the three-microphone mix at **0:09.5** and **0:16** with the volume unchanged. For a shared-mic example, [listen to the preview](docs/HushTake-Preview.wav) at **0:27** and **0:39**.
 
 **Why offline matters.** Cloud enhancers stop being an option the moment the recording isn't yours to upload: a client interview, a source call, an HR conversation. HushTake runs the models on your own machine, so the audio never leaves it. Disconnect the network and it still works. The offline smoke test fails if the app makes any HTTP or HTTPS request.
