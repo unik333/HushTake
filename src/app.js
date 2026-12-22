@@ -349,6 +349,19 @@ $('save').onclick = async () => {
 $('help').onclick = () => $('guide').showModal();
 $('about').onclick = () => $('info').showModal();
 for (const btn of document.querySelectorAll('.close')) btn.onclick = () => btn.closest('dialog').close();
+const clip = $('clip'), clipVideo = clip.querySelector('video');
+// The button appears only when the clip is really there. The single-file demo
+// build carries it inline; a page copied without docs/ stays without a button.
+const probe = document.createElement('video');
+probe.preload = 'metadata';
+probe.setAttribute('aria-hidden','true');
+probe.style.cssText = 'position:fixed;left:-10px;top:-10px;width:2px;height:2px;opacity:0;pointer-events:none';
+probe.onloadedmetadata = () => { $('watch').hidden = false; probe.remove(); };
+probe.onerror = () => probe.remove();
+probe.src = clipVideo.getAttribute('src');
+document.body.append(probe);
+$('watch').onclick = () => { clip.showModal(); clipVideo.play().catch(()=>{}); };
+clip.addEventListener('close', () => clipVideo.pause());
 let capture;
 function finishRecording(keep) {
   const session = capture;
