@@ -9,7 +9,7 @@ class HushRuntime {
   }
   async process(input, notify) {
     if (this.busy) throw Error('Wait for the previous enhancement to stop.');
-    if (!window.HushKit) throw Error('Unzip the whole HushTake folder before opening index.html.');
+    if (!window.HushKit) throw Error('The speech models are not built yet. Run "python tools/pack.py" once (needs internet), then reload. If you downloaded the ZIP, extract the whole folder first.');
 
     this.busy = true;
     this.abort = new AbortController();
