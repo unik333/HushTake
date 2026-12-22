@@ -1,35 +1,28 @@
-<p align="center"><img src="assets/icon.svg" alt="" width="64"></p>
-<h1 align="center">HushTake</h1>
-<p align="center"><strong>Clean up speech in your browser. Nothing is uploaded.</strong><br>
-Reduce room noise, balance up to four microphones and export a 48 kHz WAV.<br>
-Runs from a folder on your disk, fully offline.</p>
+# HushTake
 
-<p align="center">
-  <a href="https://unik333.github.io/HushTake/"><strong>Try it in your browser</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/unik333/HushTake/releases/download/v0.3.0/HushTake-0.3.zip">Download the offline app</a> &nbsp;·&nbsp;
-  <a href="docs/GUIDE.md">User guide</a>
-</p>
+HushTake cleans up the sound of a spoken recording. It takes out room noise and evens out voices that came out too quiet or too loud, and it does it inside your browser without uploading the audio anywhere.
 
-<p align="center">
-  <a href="https://github.com/unik333/HushTake/actions/workflows/checks.yml"><img src="https://github.com/unik333/HushTake/actions/workflows/checks.yml/badge.svg?branch=main" alt="HushTake checks"></a>
-  <a href="https://img.shields.io/github/v/release/unik333/HushTake"><img src="https://img.shields.io/github/v/release/unik333/HushTake" alt="Latest release"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-287552" alt="MIT license"></a>
-</p>
+**Try it first.** Open the [demo](https://unik333.github.io/HushTake/) and press Play, then press A to switch between Original and Enhanced while it plays. The demo uses sample recordings, so there is nothing to install.
 
-[![HushTake's player with the recorded waveform, Original and Enhanced comparison buttons and a single Strength slider](docs/HushTake.png)](https://unik333.github.io/HushTake/)
+**See it.** The screenshot below is the player. The 24 second video under it compares the original and the cleaned audio at the same volume.
+
+![HushTake's player with the waveform, Original and Enhanced buttons and one Strength slider](docs/HushTake.png)
 
 https://github.com/user-attachments/assets/15d9eacd-a3b2-41f8-9bef-d852b215c9ab
 
-**Can you hear the last guest?** In the [demo clip](https://unik333.github.io/HushTake/) (24.5 s), compare the three-microphone mix at **0:09.5** and **0:16** with the volume unchanged. For a shared-mic example, [listen to the preview](docs/HushTake-Preview.wav) at **0:27** and **0:39**.
+**Use it on your own recording.** [Download the offline app](https://github.com/unik333/HushTake/releases/download/v0.3.1/HushTake-0.3.zip) (71 MB), unzip the folder and open `index.html` in desktop Chrome or Edge. No account, no install, no internet needed once the download is done.
 
-**Why offline matters.** Cloud enhancers stop being an option the moment the recording isn't yours to upload: a client interview, a source call, an HR conversation. HushTake runs the models on your own machine, so the audio never leaves it. Disconnect the network and it still works. The offline smoke test fails if the app makes any HTTP or HTTPS request.
+What it helps with:
 
-- **One slider.** Switch between Original and Enhanced instantly and hear the trade-off instead of guessing.
-- **Up to four microphones.** Per-track gain, mute and delay, plus an individual WAV stem for each voice.
-- **Nothing to install.** No account, no API key, no Python. Unzip and open `index.html` in Chrome or Edge.
-- **MIT code, credited models.** See [models, fonts and licences](THIRD_PARTY.md).
+- A guest on a laptop speaker or a phone who sounds far away and quiet next to everyone else.
+- A room with a fan, a fridge, a keyboard or traffic running under the whole conversation.
+- Two to four people recorded on separate microphones, with a separate WAV for each voice.
 
-[Test results and limits](TESTS.md) · [Directory](docs/INDEX.md) · [Changes](CHANGELOG.md)
+What it will not do: each file can be up to 30 minutes, and one import can hold up to 30 minutes of audio in total, so split longer recordings first. It runs on desktop Chrome or Edge only. Strong echo, music and people talking over each other will leave artifacts, and the Strength slider is there to back off when they do.
+
+Why offline matters: some recordings are not yours to upload. A client interview, a source call, a conversation with someone who did not agree to be on a server. HushTake runs the speech models on your own machine, so the audio stays there. Its offline test fails if the app makes a network request.
+
+[Test results and limits](TESTS.md) · [User guide](docs/GUIDE.md) · [Changes](CHANGELOG.md)
 
 ## Contents
 
@@ -39,17 +32,17 @@ https://github.com/user-attachments/assets/15d9eacd-a3b2-41f8-9bef-d852b215c9ab
 
 **In a hurry?** [Open the listening demo](https://unik333.github.io/HushTake/) in your browser. It plays the preprocessed examples with nothing to install.
 
-1. **Download [HushTake-0.3.zip](https://github.com/unik333/HushTake/releases/download/v0.3.0/HushTake-0.3.zip)** and extract the entire folder. On Windows, right-click the ZIP and choose **Extract All**.
+1. **Download [HushTake-0.3.zip](https://github.com/unik333/HushTake/releases/download/v0.3.1/HushTake-0.3.zip)** and extract the entire folder. On Windows, right-click the ZIP and choose **Extract All**.
 2. **Open `index.html`** in desktop Chrome or Edge. The app includes the models and runs offline without an account, API key or Python.
 3. **Choose Room noise or Quiet guest** to hear the same passage before and after cleanup. Press <kbd>A</kbd> to switch versions at any point.
 
 | What you want to do | What to download |
 | --- | --- |
-| Clean your own audio | [Offline app](https://github.com/unik333/HushTake/releases/download/v0.3.0/HushTake-0.3.zip) with models, mixer and examples |
+| Clean your own audio | [Offline app](https://github.com/unik333/HushTake/releases/download/v0.3.1/HushTake-0.3.zip) with models, mixer and examples |
 | Try the mixer with sample voices | [Standalone demo](https://github.com/unik333/HushTake/releases/download/v0.3.0/HushTake-Listen.html) · Save the HTML file and open it locally |
 | Change the code | [Source](https://github.com/unik333/HushTake/archive/refs/heads/main.zip) · [Build the runtime](#build-from-source) to process your recordings |
 
-[User guide](docs/GUIDE.md) · [Troubleshooting](docs/GUIDE.md#troubleshooting) · [FAQ](docs/FAQ.md) · [Release notes and checksums](https://github.com/unik333/HushTake/releases/tag/v0.3.0)
+[User guide](docs/GUIDE.md) · [Troubleshooting](docs/GUIDE.md#troubleshooting) · [FAQ](docs/FAQ.md) · [Release notes and checksums](https://github.com/unik333/HushTake/releases/tag/v0.3.1)
 
 ## Clean up a recording
 
