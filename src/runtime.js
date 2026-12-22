@@ -9,7 +9,6 @@ class HushRuntime {
   }
   async process(input, notify) {
     if (this.busy) throw Error('Wait for the previous enhancement to stop.');
-    if (!window.HushKit) throw Error('The speech models are not built yet. Run "python tools/pack.py" once (needs internet), then reload. If you downloaded the ZIP, extract the whole folder first.');
 
     this.busy = true;
     this.abort = new AbortController();
@@ -65,6 +64,16 @@ class HushRuntime {
       this.worker.postMessage(payload,Object.values(payload).filter(ArrayBuffer.isView).map(a => a.buffer));
     });
     try {
+      if (!window.HushKit) {
+        await new Promise(resolve => {
+          const script = document.createElement('script');
+          script.src = 'runtime/manifest.js';
+          script.onload = script.onerror = () => { script.remove(); resolve(); };
+          document.head.append(script);
+        });
+        signal.throwIfAborted();
+        if (!window.HushKit) throw Error('The speech models are not built yet. Run "python tools/pack.py" once (needs internet), then reload. If you downloaded the ZIP, extract the whole folder first.');
+      }
       if (!this.worker) {
         notify(.01,'Starting offline engine');
         const url = URL.createObjectURL(new Blob(['('+inferenceWorker.toString()+')()'], {type:'text/javascript'}));

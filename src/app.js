@@ -420,24 +420,37 @@ setVolume();
 async function loadDemo() {
   const source = new Blob([`
     self.window = self;
-    self.onmessage = ({data}) => {
-      try { importScripts(data); postMessage(self.HushDemo); }
-      catch { postMessage(null); }
+    self.onmessage = ({data:base}) => {
+      try { importScripts(new URL('assets/demo.js', base).href); postMessage(self.HushDemo); }
+      catch {
+        // Distinguish a missing demo from a browser blocking all local worker imports.
+        try { importScripts(new URL('src/audio.js', base).href); postMessage(null); }
+        catch { postMessage(false); }
+      }
     };
   `], {type:'text/javascript'});
   const url = URL.createObjectURL(source);
   let worker;
   try {
     worker = new Worker(url);
-    return await new Promise(resolve => {
+    const demo = await new Promise(resolve => {
       worker.onmessage = ({data}) => resolve(data);
-      worker.onerror = () => resolve(null);
-      worker.postMessage(new URL('assets/demo.js', document.baseURI).href);
+      worker.onerror = e => { e.preventDefault(); resolve(false); };
+      worker.postMessage(document.baseURI);
     });
+    if (demo !== false) return demo;
+  } catch {
+    // Use a classic script when local workers are unavailable.
   } finally {
     worker?.terminate();
     URL.revokeObjectURL(url);
   }
+  return new Promise(resolve => {
+    const script = document.createElement('script');
+    script.src = 'assets/demo.js';
+    script.onload = script.onerror = () => { script.remove(); resolve(window.HushDemo || null); };
+    document.head.append(script);
+  });
 }
 if (window.HushDemo) showDemo();
 else {
