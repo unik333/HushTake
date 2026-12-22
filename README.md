@@ -1,31 +1,41 @@
 <p align="center"><img src="assets/icon.svg" alt="" width="64"></p>
 <h1 align="center">HushTake</h1>
-<p align="center"><strong>Offline speech cleanup for podcasts, interviews and voice notes.</strong><br>
-Reduce background noise and balance up to four microphones in your browser.<br>
-Your recordings stay on your device.</p>
+<p align="center"><strong>Clean up speech in your browser. Nothing is uploaded.</strong><br>
+Reduce room noise, balance up to four microphones and export a 48 kHz WAV.<br>
+Runs from a folder on your disk, fully offline.</p>
+
+<p align="center">
+  <a href="https://unik333.github.io/HushTake/"><strong>Try it in your browser</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/unik333/HushTake/releases/download/v0.3.0/HushTake-0.3.zip">Download the offline app</a> &nbsp;·&nbsp;
+  <a href="docs/GUIDE.md">User guide</a>
+</p>
 
 <p align="center">
   <a href="https://github.com/unik333/HushTake/actions/workflows/checks.yml"><img src="https://github.com/unik333/HushTake/actions/workflows/checks.yml/badge.svg?branch=main" alt="HushTake checks"></a>
-  <a href="https://github.com/unik333/HushTake/releases/tag/v0.3.0"><img src="https://img.shields.io/badge/release-v0.3.0-ef7044" alt="Release v0.3.0"></a>
+  <a href="https://img.shields.io/github/v/release/unik333/HushTake"><img src="https://img.shields.io/github/v/release/unik333/HushTake" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-287552" alt="MIT license"></a>
 </p>
 
-<p align="center">
-  <a href="https://github.com/unik333/HushTake/releases/download/v0.3.0/HushTake-0.3.zip"><strong>Download the offline app</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/unik333/HushTake/releases/download/v0.3.0/HushTake-Listen.html">Try the listening demo</a> &nbsp;·&nbsp;
-  <a href="docs/HushTake.mp4">Watch 25 seconds</a> &nbsp;·&nbsp;
-  <a href="docs/INDEX.md">Documentation</a>
-</p>
+[![HushTake's player with the recorded waveform, Original and Enhanced comparison buttons and a single Strength slider](docs/HushTake.png)](docs/HushTake.mp4)
 
-[![HushTake's player with the recorded waveform, Original and Enhanced comparison buttons and a single Strength slider. Select to watch the demo.](docs/HushTake.png)](docs/HushTake.mp4)
+**Can you hear the last guest?** In the [demo clip](docs/HushTake.mp4) (24.5 s), compare the three-microphone mix at **0:09.5** and **0:16** with the volume unchanged. For a shared-mic example, [listen to the preview](docs/HushTake-Preview.wav) at **0:27** and **0:39**.
 
-**Can you hear the last guest?** In the [25-second video](docs/HushTake.mp4), compare the three-microphone mix at **0:09.5** and **0:16** with the volume unchanged. For a shared-mic example, [listen to the WAV](docs/HushTake-Preview.wav) at **0:27** and **0:39**.
+**Why offline matters.** Cloud enhancers stop being an option the moment the recording isn't yours to upload: a client interview, a source call, an HR conversation. HushTake runs the models on your own machine, so the audio never leaves it. Disconnect the network and it still works. The offline smoke test fails if the app makes any HTTP or HTTPS request.
+
+- **One slider.** Switch between Original and Enhanced instantly and hear the trade-off instead of guessing.
+- **Up to four microphones.** Per-track gain, mute and delay, plus an individual WAV stem for each voice.
+- **Nothing to install.** No account, no API key, no Python. Unzip and open `index.html` in Chrome or Edge.
+- **MIT code, credited models.** See [models, fonts and licences](THIRD_PARTY.md).
+
+[Test results and limits](TESTS.md) · [Directory](docs/INDEX.md) · [Changes](CHANGELOG.md)
 
 ## Contents
 
 [Quick start](#get-started) · [Recording](#clean-up-a-recording) · [Mixing](#mix-an-interview) · [How it works](#how-it-works) · [Results](#results-and-limits) · [Build](#build-from-source) · [Tests](#run-the-tests) · [Contribute](#contribute)
 
 ## Get started
+
+**In a hurry?** [Open the listening demo](https://unik333.github.io/HushTake/) in your browser. It plays the preprocessed examples with nothing to install.
 
 1. **Download [HushTake-0.3.zip](https://github.com/unik333/HushTake/releases/download/v0.3.0/HushTake-0.3.zip)** and extract the entire folder. On Windows, right-click the ZIP and choose **Extract All**.
 2. **Open `index.html`** in desktop Chrome or Edge. The app includes the models and runs offline without an account, API key or Python.
