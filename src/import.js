@@ -32,6 +32,28 @@ async function waveInfo(file) {
     (type===3 && [32,64].includes(bits)))) return null;
   return {...format,dataAt,frames:Math.floor(bytes/step)};
 }
+// A compressed file is decoded in one piece, so its length has to be known
+// before the bytes are buffered. A 14 MB two-hour MP3 expands to about 2 GB of
+// PCM and takes the tab down with it; reading the container's duration from
+// metadata costs one header parse and refuses it first.
+const MAX_FILE_BYTES = 256*1024*1024;
+async function probeDuration(file) {
+  const url = URL.createObjectURL(file), audio = document.createElement('audio');
+  audio.preload = 'metadata';
+  try {
+    return await new Promise(resolve => {
+      let timer;
+      const done = value => { clearTimeout(timer); resolve(value); };
+      timer = setTimeout(()=>done(NaN),6000);
+      audio.onloadedmetadata = () => done(audio.duration);
+      audio.onerror = () => done(NaN);
+      audio.src = url;
+    });
+  } finally {
+    audio.removeAttribute('src'); audio.load();
+    URL.revokeObjectURL(url);
+  }
+}
 function checkDuration(seconds) {
   if (!Number.isFinite(seconds) || seconds < .35) throw Error('The clip is too short. Record at least a few words.');
   if (seconds > LIMIT+.001) throw Error('This track is '+time(seconds)+' long. The limit is 10 minutes per recording.');
@@ -99,6 +121,9 @@ async function readAudio(file,split,report) {
   let buffers;
   if(fmt) buffers=await readPCM(file,fmt,split,report);
   else {
+    if(file.size>MAX_FILE_BYTES) throw Error('This file is '+Math.round(file.size/1048576)+' MB. Open a recording under 256 MB, or a clip of 10 minutes or less.');
+    const known=await probeDuration(file);
+    if(Number.isFinite(known) && known>0) checkDuration(known);
     const ctx=new OfflineAudioContext(1,1,RATE);
     let decoded;
     try { decoded=await ctx.decodeAudioData(await file.arrayBuffer()); }
