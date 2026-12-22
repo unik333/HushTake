@@ -196,7 +196,7 @@ dialog p.muted{color:var(--soft);font-size:13px;border-top:1px solid var(--line)
 .inputtype,.tracktitle,.fader,.offset,.channel{display:flex;align-items:center;gap:10px}
 .inputtype{font-weight:700;font-size:13px;padding:0 4px}
 .inputtype select{color:var(--ink);font:inherit;font-weight:600;border:1px solid #d9dad4;border-radius:9px;background:white;padding:8px 11px;max-width:100%;min-width:0}
-#example,#flat{margin-left:auto;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+#example,#flat{margin-left:auto;white-space:nowrap;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
 #flat{font-size:13px}
 #mixer{background:white;padding:25px 29px;margin-top:22px;border:1px solid var(--line);border-radius:22px}
 #mixer p{font-size:13px;color:var(--soft);line-height:1.6;margin:7px 0 16px}
@@ -226,6 +226,7 @@ dialog p.muted{color:var(--soft);font-size:13px;border-top:1px solid var(--line)
 @media(max-width:570px){
   .inputtype{font-size:12px;padding:0;gap:5px;flex-wrap:wrap}
   #routing{display:none}
+  .inputtype:before{content:"Input";font-size:11px;color:#6f716c}
   .inputtype select{font-size:11px;padding:8px;max-width:73%}
   #example{font-size:11px}
   #mixer{padding:18px}
@@ -252,7 +253,7 @@ dialog p.muted{color:var(--soft);font-size:13px;border-top:1px solid var(--line)
 .status span{line-height:1.6}
 .statusrow button{padding:3px 0}
 
-.inputtype{flex-wrap:wrap;justify-content:space-between;align-self:center;row-gap:9px}
+.inputtype{flex-wrap:wrap;justify-content:space-between;align-self:center;row-gap:12px}
 .inputtype select{order:3;width:100%;font-size:13px}
 .adjust{margin-bottom:19px}
 .ends{font-size:12px}
