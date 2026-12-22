@@ -6,6 +6,7 @@ const time = t => Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 const runtime = new HushRuntime();
 let micOriginal = null, tracks = [];
 let dry, wet, after = true, demo = true, filename;
+let userAudio = false;
 let position = 0, playback, ctx, volume, beforeMute = 85, animation;
 let busy = false, exporting = false, stopped = false;
 let comparison = null, exampleLoaded = true;
@@ -173,6 +174,13 @@ document.addEventListener('keydown',e=>{
   if (id) { e.preventDefault(); $(id).click(); }
 });
 
+// The demo buttons replace whatever is loaded. Ask first when the user's own recording is at risk.
+function demoReplace() {
+  if (!userAudio) return true;
+  const ok = confirm('Replace the current recording with the demo? Your cleanup and any unsaved export will be lost.');
+  if (ok) userAudio = false;
+  return ok;
+}
 function swapWet(buffer) {
   const resume = !!playback;
   pause(); wet = buffer; after = !!buffer;
@@ -180,6 +188,7 @@ function swapWet(buffer) {
   if (resume) play();
 }
 function showDemo() {
+  if (!demoReplace()) return;
   exampleLoaded=true;
   pause(true); message();
   runtime.close(); micOriginal = null; tracks=[]; drawMixer();
@@ -194,6 +203,7 @@ function stage(fraction,label,detail) {
   if(detail) $('wait').textContent=detail;
 }
 function useExample() {
+  if (!demoReplace()) return;
   exampleLoaded=true;
   pause(true);runtime.close();message();micOriginal=null;demo=false;
   $('mix').value=100; filename='Roundtable · Demo';after=true;
@@ -255,6 +265,7 @@ async function enhance(incoming=null, mic=false) {
   stage(0,'Reading recording','You can listen to the original while you wait.');sync();
   try {
     if (incoming) {
+      userAudio = true;
       const files=Array.isArray(incoming)?incoming:[incoming];
       const split=!mic && $('routingChoice').value==='stereo';
       const input=await loadTracks(files,split,(p,label)=>{
