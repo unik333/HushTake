@@ -111,6 +111,7 @@ dialog::backdrop{background:#17181977;backdrop-filter:blur(4px)}
 .close{position:absolute;right:18px;top:22px;padding:8px}
 dialog p{font-size:14px;margin-top:16px;line-height:1.65}
 dialog p.muted{color:var(--soft);font-size:13px;border-top:1px solid var(--line);padding-top:16px}
+dialog video{display:block;width:100%;height:auto;margin-top:18px;border-radius:14px;background:#101113}
 #recTime{font:600 42px var(--mono);padding:32px 0;color:#b43d19}
 #recorder{text-align:center}
 #recorder .buttons{justify-content:center}
@@ -291,4 +292,4 @@ dialog p.muted{color:var(--soft);font-size:13px;border-top:1px solid var(--line)
   .intro{margin-bottom:22px}
 }
 @media(max-width:820px){#cue{flex-basis:100%;margin:0;line-height:1.5}}
-@media(max-width:560px){#listen{gap:8px;margin-bottom:16px}#listen strong{flex-basis:100%}#listen button{flex:1;padding:10px 4px}#cue{font-size:11px}}
+@media(max-width:560px){#listen{gap:8px;margin-bottom:16px}#listen strong{flex-basis:100%}#listen button{flex:1;padding:10px 4px}#listen #watch{flex-basis:100%}#cue{font-size:11px}}
