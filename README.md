@@ -4,7 +4,7 @@ HushTake cleans up the sound of a spoken recording. It takes out room noise and 
 
 **Try it first.** Open the [demo](https://unik333.github.io/HushTake/) and press Play, then press A to switch between Original and Enhanced while it plays. The demo uses sample recordings, so there is nothing to install.
 
-**See it.** The screenshot below is the player. The 24 second video under it compares the original and the cleaned audio at the same volume.
+**See it.** The screenshot below is the player. The 32 second video under it compares the original and the cleaned audio at the same volume, then ends on a 30-minute recording loaded and playing.
 
 ![HushTake's player with the waveform, Original and Enhanced buttons and one Strength slider](docs/HushTake.png)
 

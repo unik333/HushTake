@@ -7,6 +7,7 @@
 
 - Added Room noise and Quiet guest shortcuts that replay a selected passage before and after cleanup.
 - Added a standalone listening demo, a comparison video, mixer screenshots and a detailed recording guide.
+- Rebuilt the comparison video to end on a 30-minute recording loaded and played in the app.
 - Added offline player checks, documentation checks and a GitHub Actions workflow.
 
 - Replaced Conversation, Studio and Natural with automatic speech cleanup and one live Strength slider.

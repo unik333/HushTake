@@ -4,7 +4,7 @@ The offline build was tested in headless Chromium 143.0.7499.0 on Linux with GPU
 
 ## Listening guide
 
-The [24.5-second video](https://unik333.github.io/HushTake/) (press Watch the comparison) uses the app’s own playback buffers at 0% and 100% with no additional volume normalization. It shows excerpts of the solo demo and the separate microphone mix. Audio is AAC in the video. The WAV below uses a shared mix for its three-voice comparison. The two group examples are different experiments.
+The [32-second video](https://unik333.github.io/HushTake/) (press Watch the comparison) uses the app’s own playback buffers at 0% and 100% with no additional volume normalization. It shows excerpts of the solo demo and the separate microphone mix, then a 30-minute recording imported and played in the app. Audio is AAC in the video. The WAV below uses a shared mix for its three-voice comparison. The two group examples are different experiments.
 
 The [listening test](tests/listen.py) checks timed switching, manual interruption and small-screen layout. The [standalone test](tests/standalone.py) checks both comparisons and a WAV export without a network connection.
 
