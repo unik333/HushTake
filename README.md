@@ -8,7 +8,7 @@ HushTake cleans up the sound of a spoken recording. It takes out room noise and 
 
 ![HushTake's player with the waveform, Original and Enhanced buttons and one Strength slider](docs/HushTake.png)
 
-https://github.com/user-attachments/assets/15d9eacd-a3b2-41f8-9bef-d852b215c9ab
+https://github.com/user-attachments/assets/f61961ab-f79a-444c-8d1f-394e801a5735
 
 **Use it on your own recording.** [Download the offline app](https://github.com/unik333/HushTake/releases/download/v0.3.1/HushTake-0.3.zip) (71 MB), unzip the folder and open `index.html` in desktop Chrome or Edge. No account, no install, no internet needed once the download is done.
 
