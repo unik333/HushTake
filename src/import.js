@@ -156,12 +156,68 @@ function indexOf(bytes,text) {
   return -1;
 }
 async function containerSeconds(file) {
-  const head=await file.slice(0,4).arrayBuffer();
-  const tag=new Uint8Array(head);
-  if(tag.length<4) return 0;
+  const tag=await magic(file);
   if(tag[0]===0x1a && tag[1]===0x45 && tag[2]===0xdf && tag[3]===0xa3) return matroskaSeconds(file);
   if(tag[0]===0x4f && tag[1]===0x67 && tag[2]===0x67 && tag[3]===0x53) return oggSeconds(file);
   return 0;
+}
+async function magic(file) {
+  return new Uint8Array(await file.slice(0,4).arrayBuffer());
+}
+// Decoding a compressed file expands every channel it carries, so the channel
+// count has to be known before the bytes are buffered: a 30-minute 7.1 file
+// stays inside the length limit and still needs gigabytes of float audio. Read
+// it from the container, and report 0 when the file does not say.
+async function matroskaChannels(file) {
+  const c=cursor(file), stop=Math.min(file.size,1<<20);
+  let channels=0, seen=0;
+  async function walk(end,depth) {
+    while(c.at<end && depth<8 && seen++<20000 && !channels) {
+      const head=await c.peek(12);
+      if(!head) return;
+      const id=vint(head,0,true), size=vint(head,id.length,false);
+      if(!id || !size) return;
+      const next=size.unknown?end:c.at+id.length+size.length+size.value;
+      c.take(id.length+size.length);
+      if(id.value===0x18538067 || id.value===0x1654ae6b || id.value===0xae || id.value===0xe1) {
+        await walk(next,depth+1);
+      } else if(id.value===0x9f) {
+        channels=uint(await c.peek(size.value)||[]);
+      }
+      c.jump(next);
+    }
+  }
+  await walk(stop,0);
+  return channels;
+}
+async function oggChannels(file) {
+  const head=new Uint8Array(await file.slice(0,4096).arrayBuffer());
+  const opus=indexOf(head,'OpusHead'), vorbis=indexOf(head,'\x01vorbis');
+  return opus>=0?head[opus+9]||0:vorbis>=0?head[vorbis+11]||0:0;
+}
+async function mp4Channels(file) {
+  const head=new Uint8Array(await file.slice(0,Math.min(file.size,262144)).arrayBuffer());
+  const at=indexOf(head,'stsd');
+  if(at<0 || at+38>head.length) return 0;
+  return new DataView(head.buffer,head.byteOffset).getUint16(at+36,false);
+}
+async function mp3Channels(file) {
+  const head=new Uint8Array(await file.slice(0,8192).arrayBuffer());
+  for(let i=0;i+4<=head.length;i++) {
+    if(head[i]!==0xff || (head[i+1]&0xe0)!==0xe0) continue;
+    if(((head[i+1]>>3)&3)===1 || ((head[i+1]>>1)&3)!==1) continue;
+    return ((head[i+3]>>6)&3)===3?1:2;
+  }
+  return 0;
+}
+async function containerChannels(file) {
+  const tag=new Uint8Array(await file.slice(0,12).arrayBuffer());
+  if(tag[0]===0x1a && tag[1]===0x45 && tag[2]===0xdf && tag[3]===0xa3) return matroskaChannels(file);
+  if(tag[0]===0x4f && tag[1]===0x67 && tag[2]===0x67 && tag[3]===0x53) return oggChannels(file);
+  if(tag[4]===0x66 && tag[5]===0x74 && tag[6]===0x79 && tag[7]===0x70) return mp4Channels(file);
+  // MPEG audio carries at most two channels, so an unreadable header here can
+  // only ever report 1 or 2 and never refuses a file on its own.
+  return mp3Channels(file);
 }
 async function fileDuration(file) {
   const info=await waveInfo(file);
@@ -241,13 +297,18 @@ async function readPCM(file,info,split,report) {
   }
   return buffers;
 }
-async function readAudio(file,split,report) {
+async function readAudio(file,split,report,seconds) {
   if(!file.size) throw Error('That file is empty. Choose a recording with speech.');
   const fmt=await waveInfo(file);
   let buffers;
   if(fmt) buffers=await readPCM(file,fmt,split,report);
   else {
     if(file.size>MAX_FILE_BYTES) throw Error('This file is '+Math.round(file.size/1048576)+' MB. Open a recording under 256 MB, or a clip of 30 minutes or less.');
+    // The length was settled before this point; both checks sit here so the
+    // decode below cannot run on a file that is longer or wider than allowed.
+    checkLimit(seconds);
+    const channels=await containerChannels(file);
+    if(channels>2) throw Error('This recording has '+channels+' channels. Open a mono or stereo recording, or split a stereo file into channels.');
     const ctx=new OfflineAudioContext(1,1,RATE);
     let decoded;
     try { decoded=await ctx.decodeAudioData(await file.arrayBuffer()); }
@@ -271,11 +332,13 @@ async function readAudio(file,split,report) {
 async function loadTracks(files,split,report) {
   if (files.length>4 || (split && files.length!==1)) throw Error('Select up to four microphone files, or one stereo file to split.');
   let total=0;
+  const lengths=[];
   for(const file of files) {
     // Every file is charged against the total, including one whose length came
     // from the worst case above rather than from the file itself.
     const seconds=await fileDuration(file);
     checkLimit(seconds);
+    lengths.push(seconds);
     total+=seconds;
   }
   if(total>MAX_TOTAL_SECONDS) throw Error('These recordings add up to '+time(total)+'. Clean up '+time(MAX_TOTAL_SECONDS)+' or less at a time, then work in passes.');
@@ -283,7 +346,7 @@ async function loadTracks(files,split,report) {
   for(let i=0;i<files.length;i++) {
     const show=part=>report((i+part)/files.length,'Opening track '+(i+1)+' of '+files.length);
     show(0);
-    tracks.push(...await readAudio(files[i],split,show));
+    tracks.push(...await readAudio(files[i],split,show,lengths[i]));
   }
   return tracks;
 }
