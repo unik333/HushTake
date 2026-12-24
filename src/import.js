@@ -40,7 +40,11 @@ const MAX_FILE_BYTES = 256*1024*1024;
 // Each track is held twice, original and cleaned, at 48 kHz mono float32.
 // That takes about 23 MB a minute across the two buffers.
 const MAX_TOTAL_SECONDS = 30*60;
-const MAX_UNKNOWN_BYTES = 32*1024*1024;
+// A file that carries no length of its own has to be decoded whole before its
+// length can be checked, so it is charged at the lowest bitrate a speech codec
+// runs at: 750 bytes a second, which is 1.35 MB for the 30 minutes allowed.
+const MIN_BYTES_PER_SECOND = 750;
+const MAX_UNKNOWN_BYTES = MIN_BYTES_PER_SECOND*MAX_TOTAL_SECONDS;
 async function probeDuration(file) {
   const url = URL.createObjectURL(file), audio = document.createElement('audio');
   audio.preload = 'metadata';
@@ -61,9 +65,113 @@ async function probeDuration(file) {
     URL.revokeObjectURL(url);
   }
 }
+// Chrome records WebM with no duration in it, and a compressed file is decoded
+// whole before its length can be checked, so the length has to come out of the
+// container itself: the block timecodes in Matroska, the last granule in Ogg.
+// Reads run in windows, so a long file is never held in memory.
+function cursor(file) {
+  let at=0, base=0, buf=new Uint8Array(0);
+  const load=async n=>{
+    base=at;
+    buf=new Uint8Array(await file.slice(base,Math.min(file.size,base+Math.min(Math.max(n,65536),1<<20))).arrayBuffer());
+    return at+n<=base+buf.byteLength;
+  };
+  return {
+    get at() { return at; },
+    async peek(n) {
+      if(at<base || at+n>base+buf.byteLength) { if(!await load(n)) return null; }
+      return buf.subarray(at-base,at-base+n);
+    },
+    take(n) { at+=n; },
+    jump(to) { at=to; }
+  };
+}
+function vint(bytes,at,keep) {
+  const first=bytes[at];
+  if(first===undefined) return null;
+  let length=1, mask=0x80;
+  while(length<8 && !(first&mask)) { mask>>=1; length++; }
+  if(at+length>bytes.length) return null;
+  let value=keep?first:first&(mask-1);
+  for(let i=1;i<length;i++) value=value*256+bytes[at+i];
+  return {value,length,unknown:!keep && value===Math.pow(2,7*length)-1};
+}
+function uint(bytes) {
+  let value=0;
+  for(const b of bytes) value=value*256+b;
+  return value;
+}
+async function matroskaSeconds(file) {
+  const c=cursor(file);
+  let scale=1e6, cluster=0, ticks=0, seen=0;
+  async function walk(stop,depth) {
+    while(c.at<stop && depth<8 && seen++<400000 && ticks*scale/1e9<=MAX_TOTAL_SECONDS+1) {
+      const head=await c.peek(12);
+      if(!head) return;
+      const id=vint(head,0,true), size=vint(head,id.length,false);
+      if(!id || !size) return;
+      const next=size.unknown?stop:c.at+id.length+size.length+size.value;
+      c.take(id.length+size.length);
+      const body=async()=>uint(await c.peek(size.value)||[]);
+      if(id.value===0x18538067 || id.value===0x1549a966 || id.value===0x1f43b675 || id.value===0xa0) {
+        await walk(next,depth+1);
+      } else if(id.value===0x2ad7b1) {
+        scale=(await body())||scale;
+      } else if(id.value===0xe7) {
+        cluster=await body();
+      } else if(id.value===0xa3 || id.value===0xa1) {
+        const block=await c.peek(Math.min(size.value,12));
+        const track=block && vint(block,0,false);
+        if(track && track.length+2<=block.length) {
+          ticks=Math.max(ticks,cluster+((block[track.length]<<8|block[track.length+1])<<16>>16));
+        }
+      }
+      c.jump(next);
+    }
+  }
+  await walk(file.size,0);
+  return ticks*scale/1e9;
+}
+async function oggSeconds(file) {
+  const head=new Uint8Array(await file.slice(0,4096).arrayBuffer());
+  const opus=indexOf(head,'OpusHead'), vorbis=indexOf(head,'\x01vorbis');
+  const rate=opus>=0?48000:vorbis>=0?new DataView(head.buffer,head.byteOffset).getUint32(vorbis+12,true):0;
+  if(!rate) return 0;
+  const tail=new Uint8Array(await file.slice(Math.max(0,file.size-65536)).arrayBuffer());
+  const view=new DataView(tail.buffer,tail.byteOffset);
+  let granule=0;
+  for(let i=0;i+27<=tail.length;i++) {
+    if(tail[i]!==0x4f || tail[i+1]!==0x67 || tail[i+2]!==0x67 || tail[i+3]!==0x53) continue;
+    const value=Number(view.getBigUint64(i+6,true));
+    if(value<1e15) granule=Math.max(granule,value);
+  }
+  return granule/rate;
+}
+function indexOf(bytes,text) {
+  const pat=Array.from(text,c=>c.charCodeAt(0));
+  outer: for(let i=0;i+pat.length<=bytes.length;i++) {
+    for(let j=0;j<pat.length;j++) if(bytes[i+j]!==pat[j]) continue outer;
+    return i;
+  }
+  return -1;
+}
+async function containerSeconds(file) {
+  const head=await file.slice(0,4).arrayBuffer();
+  const tag=new Uint8Array(head);
+  if(tag.length<4) return 0;
+  if(tag[0]===0x1a && tag[1]===0x45 && tag[2]===0xdf && tag[3]===0xa3) return matroskaSeconds(file);
+  if(tag[0]===0x4f && tag[1]===0x67 && tag[2]===0x67 && tag[3]===0x53) return oggSeconds(file);
+  return 0;
+}
 async function fileDuration(file) {
   const info=await waveInfo(file);
-  return info ? info.frames/info.rate : probeDuration(file);
+  if(info) return info.frames/info.rate;
+  const known=await probeDuration(file);
+  if(Number.isFinite(known) && known>0) return known;
+  const read=await containerSeconds(file);
+  if(read>0) return read;
+  if(file.size>MAX_UNKNOWN_BYTES) throw Error('This file is '+Math.round(file.size/1048576)+' MB and its length could not be read. Convert it to WAV, or trim it to a clip of 30 minutes or less.');
+  return file.size/MIN_BYTES_PER_SECOND;
 }
 function checkDuration(seconds) {
   const LIMIT = 30*60;
@@ -134,9 +242,6 @@ async function readAudio(file,split,report) {
   if(fmt) buffers=await readPCM(file,fmt,split,report);
   else {
     if(file.size>MAX_FILE_BYTES) throw Error('This file is '+Math.round(file.size/1048576)+' MB. Open a recording under 256 MB, or a clip of 30 minutes or less.');
-    const known=await probeDuration(file);
-    if(Number.isFinite(known) && known>0) checkDuration(known);
-    else if(file.size>MAX_UNKNOWN_BYTES) throw Error('This file is '+Math.round(file.size/1048576)+' MB and its length could not be read. Convert it to WAV, or trim it to a clip of 30 minutes or less.');
     const ctx=new OfflineAudioContext(1,1,RATE);
     let decoded;
     try { decoded=await ctx.decodeAudioData(await file.arrayBuffer()); }
@@ -161,11 +266,11 @@ async function loadTracks(files,split,report) {
   if (files.length>4 || (split && files.length!==1)) throw Error('Select up to four microphone files, or one stereo file to split.');
   let total=0;
   for(const file of files) {
+    // Every file is charged against the total, including one whose length came
+    // from the worst case above rather than from the file itself.
     const seconds=await fileDuration(file);
-    if(Number.isFinite(seconds) && seconds>0) {
-      checkDuration(seconds);
-      total+=seconds;
-    }
+    checkDuration(seconds);
+    total+=seconds;
   }
   if(total>MAX_TOTAL_SECONDS) throw Error('These recordings add up to '+time(total)+'. Clean up '+time(MAX_TOTAL_SECONDS)+' or less at a time, then work in passes.');
   const tracks=[];
