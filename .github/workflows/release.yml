@@ -41,8 +41,14 @@ jobs:
         if: github.event.inputs.tag != ''
         env:
           GH_TOKEN: ${{ github.token }}
+          # The tag reaches the shell through the environment, never through
+          # the script text, so nothing a user types can become a command.
+          TAG: ${{ github.event.inputs.tag }}
         run: |
-          gh release create "${{ github.event.inputs.tag }}" \
+          case "$TAG" in
+            ''|-*|*[[:space:]]*) echo "Not a release tag: $TAG" >&2; exit 1 ;;
+          esac
+          gh release create "$TAG" \
             dist/HushTake-0.3.zip dist/SHA256SUMS.txt \
-            --title "HushTake ${{ github.event.inputs.tag }}" \
+            --title "HushTake $TAG" \
             --notes "30 minutes per recording and 30 minutes in total per import, and the in-app recorder runs to 30 minutes. The import limit messages now say 30. The Pages deploy runs as its own job. No audio processing changes."
