@@ -178,6 +178,12 @@ function checkDuration(seconds) {
   if (!Number.isFinite(seconds) || seconds < .35) throw Error('The clip is too short. Record at least a few words.');
   if (seconds > LIMIT+.001) throw Error('This track is '+time(seconds)+' long. The limit is 30 minutes per recording.');
 }
+// A length that came from the worst case is only an upper bound, so it can
+// refuse a file for being too long but never for being too short; that message
+// belongs to a length the file really has, checked once it is decoded.
+function checkLimit(seconds) {
+  if (seconds > MAX_TOTAL_SECONDS) checkDuration(seconds);
+}
 function allocate(length) {
   return new AudioBuffer({length, numberOfChannels:1, sampleRate:RATE});
 }
@@ -269,7 +275,7 @@ async function loadTracks(files,split,report) {
     // Every file is charged against the total, including one whose length came
     // from the worst case above rather than from the file itself.
     const seconds=await fileDuration(file);
-    checkDuration(seconds);
+    checkLimit(seconds);
     total+=seconds;
   }
   if(total>MAX_TOTAL_SECONDS) throw Error('These recordings add up to '+time(total)+'. Clean up '+time(MAX_TOTAL_SECONDS)+' or less at a time, then work in passes.');
